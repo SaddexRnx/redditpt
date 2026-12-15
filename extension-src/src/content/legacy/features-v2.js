@@ -1737,8 +1737,22 @@
       let n = 0;
       document.querySelectorAll("main p, main li, main [slot='comment']").forEach((el) => {
         if (el.querySelector(".rpt-v2-mark")) return;
-        const html = el.innerHTML.replace(re, (m) => { n++; return `<mark class="rpt-v2-mark">${m}</mark>`; });
-        if (html !== el.innerHTML) el.innerHTML = html;
+        // Work on text nodes only, so links and attributes stay intact.
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach((node) => {
+          const parts = node.nodeValue.split(re);
+          if (parts.length < 2) return;
+          node.replaceWith(...parts.map((part, i) => {
+            if (i % 2 === 0) return document.createTextNode(part);
+            n++;
+            const mark = document.createElement("mark");
+            mark.className = "rpt-v2-mark";
+            mark.textContent = part;
+            return mark;
+          }));
+        });
       });
       toast(`Highlighted ${n} mentions of ${words.length} tracked keywords`);
     },

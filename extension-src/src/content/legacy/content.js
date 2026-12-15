@@ -908,14 +908,26 @@
           const p = n.parentElement;
           if (!p) return NodeFilter.FILTER_REJECT;
           if (p.closest(".rpt-panel, .rpt-overlay, .rpt-qb, script, style, textarea, input")) return NodeFilter.FILTER_REJECT;
+          rx.lastIndex = 0;
           return rx.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         },
       });
       const targets = []; let cur;
       while ((cur = walker.nextNode())) targets.push(cur);
+      // Build the marks from text nodes. Page text must never be parsed as HTML.
       targets.forEach((t) => {
         const span = document.createElement("span");
-        span.innerHTML = t.nodeValue.replace(rx, '<mark class="rpt-hl">$1</mark>');
+        t.nodeValue.split(rx).forEach((part, i) => {
+          if (!part) return;
+          if (i % 2) {
+            const mark = document.createElement("mark");
+            mark.className = "rpt-hl";
+            mark.textContent = part;
+            span.append(mark);
+          } else {
+            span.append(part);
+          }
+        });
         t.replaceWith(span);
       });
     },
