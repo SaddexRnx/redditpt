@@ -1,91 +1,85 @@
 # Reddit Power Toolkit
 
-A browser extension that adds reading and writing tools to Reddit. No backend, no tracking, no AI calls. Everything runs in your browser using the Chrome Storage API.
+Makes long Reddit threads easier to read. A side panel and quick bar help you move around, fold noise, highlight what matters and save the good parts. For Chrome, Edge, Brave, Opera, Firefox, and Kiwi on Android.
 
-Works on Chrome, Edge, Brave, Firefox, and Kiwi on Android.
+[![CI](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml/badge.svg)](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml)
 
-![Reddit Power Toolkit](public/logo.png)
+**[Download for Chrome, Edge, Brave, Opera, Kiwi](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-chrome.zip)** · **[Download for Firefox](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-firefox.zip)** · version 2.0.2
 
-## About
+No server, no tracking, no AI calls. Everything runs and stays in your browser.
 
-This started as a few tweaks to my own Reddit experience and slowly turned into a full toolkit. It's local-first because I don't want an extension reading my browsing and sending it somewhere. I'm Saddek, a developer in Algeria. More projects at [saddexrnx.github.io](https://saddexrnx.github.io), and I'm on [Telegram](https://t.me/Saddex_x).
+## Why I made it
+
+It started as a few tweaks for myself and grew. It's local because I don't want an extension that reads what I browse and sends it somewhere.
 
 ## What it does
 
-It adds a side panel and a floating quick bar to Reddit comment threads, with tools for navigating and making sense of long discussions.
+- **Move around** deep comment trees with a minimap, or read one branch as a conversation
+- **Cut the noise**: fold chains, hide comments, highlight words and authors with your own rules
+- **See the shape of a thread**: numbers, health, and the top and most discussed comments
+- **Keep things**: save comments and threads to collections, export as JSON, Markdown or CSV
+- **Browse images** in a gallery that remembers where you stopped
+- **Look at a subreddit**: charts, busiest hours, the last seven days
+- **Do anything from the keyboard** with a command palette and shortcuts you can change
 
-- Navigate deep comment trees with a minimap, or read one branch as a conversation
-- Fold comment chains, hide noise, and highlight keywords or authors with a rule builder
-- See comment statistics, thread health, and a summary of the top and most discussed comments
-- Save comments and threads to collections, export to JSON, Markdown, or CSV
-- Browse an image gallery with keyboard navigation that resumes where you left off
-- Analyze any subreddit with charts, activity by hour, and a seven day trend
-- Inspect which Reddit endpoints were used, with response status and timing
-- A command palette (`Ctrl+K`) for every action, with remappable shortcuts
-
-All data, including settings, collections, and history, stays in `chrome.storage.local`. You can export it all as JSON and wipe it whenever you want.
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl+K` | Command palette |
+| `T` | Show or hide the side panel |
+| `J` / `K` | Next / previous comment |
+| `F` | Fold this chain |
+| `C` | Collapse all |
+| `R` | Refresh the thread |
+| `G` | Image gallery |
+| `Esc` | Close |
 
 ## Install
 
-For **Chrome, Edge, Brave, or Opera**: download `public/reddit-power-toolkit-chrome.zip`, unzip it, open `chrome://extensions`, turn on Developer mode, click "Load unpacked", and select the folder. Pin the extension from the puzzle piece menu and open any Reddit comment thread.
+**Chrome, Edge, Brave, Opera**
 
-For **Firefox 128+**: download `public/reddit-power-toolkit-firefox.zip`, unzip it, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on", and pick `manifest.json`. Temporary add-ons go away when Firefox restarts.
+1. Download the zip above and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
 
-For **Kiwi on Android**: download the Chrome zip to your phone, open `kiwi://extensions`, enable Developer mode, tap "+ (from .zip/.crx/.user.js)", and pick the zip. Force-stop Kiwi and reopen it so the content scripts load.
+**Firefox 128 or newer**
 
-If the icon does nothing, Reddit was probably open before you installed the extension. Click "Reload tab" in the popup or refresh manually.
+1. Download the zip above and unzip it.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on** and choose `manifest.json`. Firefox removes it when it restarts.
 
-## Shortcuts
+**Kiwi on Android**
 
-| Key | Action |
-|-----------|----------------------------|
-| `Ctrl+K`  | Command palette            |
-| `T`       | Toggle side panel          |
-| `J` / `K` | Next / previous comment    |
-| `F`       | Fold current chain         |
-| `C`       | Collapse all               |
-| `R`       | Refresh thread             |
-| `G`       | Image gallery              |
-| `Esc`     | Close modal or palette     |
+1. Download the Chrome zip to your phone.
+2. Open `kiwi://extensions` and turn on **Developer mode**.
+3. Tap **+ (from .zip/.crx/.user.js)**, choose the zip, then close Kiwi fully and open it again.
 
-All of these can be remapped in Options, with conflict detection.
-
-## Layout
-
-```
-extension-src/     Extension source (Vite, React, TypeScript, Tailwind)
-  src/manifest.ts  MV3 manifest generator for Chrome and Firefox
-  src/pages/       popup, options, analytics
-  src/content/     shadow DOM overlay and legacy runtime
-  src/background/  MV3 service worker
-  public/_locales/ translations
-src/               Landing and docs site (TanStack Start)
-public/            Packaged zips
-```
+Nothing happens when you click the icon? Reddit was already open. Press **Reload tab** in the popup.
 
 ## Permissions
 
-The extension asks for `storage`, `activeTab`, `tabs`, `scripting`, and host access to `*.reddit.com`. It uses these to save your settings, act on the current tab, notice when you move between threads, and inject the UI on Reddit. It has no access to other sites, no cookie or history access, and no remote code.
+`storage` keeps your settings, `activeTab` and `tabs` notice when you change threads, `scripting` adds the panel. It can only reach Reddit. No cookies, no history, no code loaded from elsewhere. You can export or erase all your data from the options page.
 
-## Develop
-
-Edit files under `extension-src/src/` and reload from `chrome://extensions`.
-
-For the landing site:
+## Build it yourself
 
 ```sh
+cd extension-src
 bun install
-bun run dev
+bun run package    # builds both versions and the zips
 ```
 
-## Contributing
+The landing page lives in the main folder: `bun install`, then `bun run dev`.
 
-Issues and pull requests are welcome. Reddit changes its DOM often, so the most common fix is updating selectors in `extension-src/src/content/legacy/content.js` (`RPT.selectors`). If a feature breaks, open an issue with the selector that failed.
+```
+extension-src/   the extension (Manifest V3, React, TypeScript)
+src/             the landing page (TanStack Start)
+public/          ready-made zips
+docs/            how to measure speed on huge threads
+```
+
+## Help out
+
+Reddit changes its pages often, so the usual fix is a selector in `extension-src/src/content/legacy/content.js` (`RPT.selectors`). If something breaks, [open an issue](https://github.com/SaddexRnx/redditpt/issues/new) with the address of the page and what you expected.
 
 ## License
 
-MIT
-
-## Contact
-
-GitHub: [SaddexRnx](https://github.com/SaddexRnx). Telegram: [@Saddex_x](https://t.me/Saddex_x).
+MIT. Built by [Saddek Renane](https://github.com/SaddexRnx), a developer in Algeria. Questions: [Telegram](https://t.me/Saddex_x).

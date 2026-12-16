@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportError } from "../lib/error-reporting";
+import { SITE_URL } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -86,8 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Reddit Power Toolkit — Local-first Chrome extension" },
       { name: "twitter:description", content: "A free, open-source Chrome extension that supercharges Reddit with comment tree navigation, folding, conversation mode, filters, exporter and more. 100% local." },
-      { property: "og:image", content: "https://redditpt.lovable.app/og-image.jpg" },
-      { name: "twitter:image", content: "https://redditpt.lovable.app/og-image.jpg" },
+      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [
       {

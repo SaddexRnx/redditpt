@@ -1,5 +1,5 @@
 // Package built extensions into shippable zips.
-// Uses `nix run nixpkgs#zip` since zip isn't in the sandbox by default.
+// Needs the `zip` command, which macOS and most Linux systems already have.
 import { spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
@@ -20,11 +20,7 @@ for (const target of ["chrome", "firefox"] as const) {
   const latest = resolve(publicDir, `reddit-power-toolkit-${target}.zip`);
   rmSync(versioned, { force: true });
   rmSync(latest, { force: true });
-  const r = spawnSync(
-    "nix",
-    ["run", "nixpkgs#zip", "--", "-r", versioned, "."],
-    { cwd: src, stdio: "inherit" }
-  );
+  const r = spawnSync("zip", ["-qr", "-X", versioned, "."], { cwd: src, stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status ?? 1);
   copyFileSync(versioned, latest);
   console.log(`packaged → ${versioned}`);
