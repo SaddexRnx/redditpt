@@ -10,7 +10,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportError } from "../lib/error-reporting";
+import { SITE_URL } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -34,11 +35,11 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -79,16 +80,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Reddit Power Toolkit — Local-first Chrome extension" },
       { name: "description", content: "A free, open-source Chrome extension that supercharges Reddit with comment tree navigation, folding, conversation mode, filters, exporter and more. 100% local." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Saddek Renane" },
       { property: "og:title", content: "Reddit Power Toolkit — Local-first Chrome extension" },
       { property: "og:description", content: "A free, open-source Chrome extension that supercharges Reddit with comment tree navigation, folding, conversation mode, filters, exporter and more. 100% local." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Reddit Power Toolkit — Local-first Chrome extension" },
       { name: "twitter:description", content: "A free, open-source Chrome extension that supercharges Reddit with comment tree navigation, folding, conversation mode, filters, exporter and more. 100% local." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/765ab0a5-82bd-4a0a-b772-23f74614b256/id-preview-a9ad4c3c--6bd707b9-b0a8-4ed7-8e7c-a9722ee86878.lovable.app-1784998256829.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/765ab0a5-82bd-4a0a-b772-23f74614b256/id-preview-a9ad4c3c--6bd707b9-b0a8-4ed7-8e7c-a9722ee86878.lovable.app-1784998256829.png" },
+      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
     ],
     links: [
       {

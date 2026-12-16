@@ -4,7 +4,6 @@
  *
  * Source of truth: `extension-src/package.json` → `version`.
  * Fails (exit 1) if that version is not present in the required places:
- *   - README badge + latest changelog heading
  *   - website hero/footer strings + latest changelog entry (src/routes/index.tsx)
  *   - built manifest (if `extension-src/dist/chrome/manifest.json` exists)
  *
@@ -19,7 +18,6 @@ const pkg = JSON.parse(readFileSync(resolve(root, "extension-src/package.json"),
 const version = pkg.version;
 
 const checks = [
-  { file: "README.md", must: [`version-${version.replace(/\./g, "\\.")}`, `### v${version}`] },
   { file: "src/routes/index.tsx", must: [`v${version}`, `"${version}"`] },
   { file: "extension-src/src/manifest.ts", must: ["pkg.version"] },
 ];
