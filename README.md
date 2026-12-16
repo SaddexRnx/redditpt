@@ -4,7 +4,7 @@ Makes long Reddit threads easier to read. A side panel and quick bar help you mo
 
 [![CI](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml/badge.svg)](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml)
 
-**[Download for Chrome, Edge, Brave, Opera, Kiwi](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-chrome.zip)** · **[Download for Firefox](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-firefox.zip)** · version 2.0.2
+**[Download for Chrome, Edge, Brave, Opera, Kiwi](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-chrome.zip)** · **[Download for Firefox](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-firefox.zip)** · version 2.0.2 · [Website](https://redditpt.sdxrnx.xyz)
 
 No server, no tracking, no AI calls. Everything runs and stays in your browser.
 
