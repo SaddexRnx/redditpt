@@ -1,10 +1,15 @@
 # Reddit Power Toolkit
 
-Makes long Reddit threads easier to read. A side panel and quick bar help you move around, fold noise, highlight what matters and save the good parts. For Chrome, Edge, Brave, Opera, Firefox, and Kiwi on Android.
+Makes long Reddit threads easier to read. It draws a map of the whole thread, one line per comment, and gives you a side panel to search, fold, filter and save. For Chrome, Edge, Brave, Opera, Firefox, and Kiwi on Android.
 
 [![CI](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml/badge.svg)](https://github.com/SaddexRnx/redditpt/actions/workflows/ci.yml)
 
-**[Download for Chrome, Edge, Brave, Opera, Kiwi](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-chrome.zip)** · **[Download for Firefox](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-firefox.zip)** · version 2.0.2 · [Website](https://redditpt.sdxrnx.xyz)
+**[Download for Chrome, Edge, Brave, Opera, Kiwi](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-chrome.zip)** · **[Download for Firefox](https://github.com/SaddexRnx/redditpt/raw/main/public/reddit-power-toolkit-firefox.zip)** · version 2.1.0 · [Website](https://redditpt.sdxrnx.xyz)
+
+<p>
+  <img src="docs/thread-light.webp" width="49%" alt="A thread with the side panel open, light theme">
+  <img src="docs/thread-dark.webp" width="49%" alt="The same in the dark theme">
+</p>
 
 No server, no tracking, no AI calls. Everything runs and stays in your browser.
 
@@ -14,7 +19,7 @@ It started as a few tweaks for myself and grew. It's local because I don't want 
 
 ## What it does
 
-- **Move around** deep comment trees with a minimap, or read one branch as a conversation
+- **Move around** with the thread map: lines are coloured by depth, and a click takes you to that comment
 - **Cut the noise**: fold chains, hide comments, highlight words and authors with your own rules
 - **See the shape of a thread**: numbers, health, and the top and most discussed comments
 - **Keep things**: save comments and threads to collections, export as JSON, Markdown or CSV
@@ -28,8 +33,10 @@ It started as a few tweaks for myself and grew. It's local because I don't want 
 | `T` | Show or hide the side panel |
 | `J` / `K` | Next / previous comment |
 | `F` | Fold this chain |
-| `C` | Collapse all |
-| `R` | Refresh the thread |
+| `Shift+C` / `Shift+E` | Fold all / open all |
+| `S` | Summary |
+| `C` | Read as a conversation |
+| `R` | Read the thread again |
 | `G` | Image gallery |
 | `Esc` | Close |
 
@@ -57,7 +64,7 @@ Nothing happens when you click the icon? Reddit was already open. Press **Reload
 
 ## Permissions
 
-`storage` keeps your settings, `activeTab` and `tabs` notice when you change threads, `scripting` adds the panel. It can only reach Reddit. No cookies, no history, no code loaded from elsewhere. You can export or erase all your data from the options page.
+`storage` keeps your settings, `activeTab` and `scripting` let the popup talk to the Reddit tab you are on. It can only reach Reddit. No cookies, no history, no code loaded from elsewhere. You can export or erase all your data from the options page.
 
 ## Build it yourself
 
@@ -73,6 +80,7 @@ The landing page lives in the main folder: `bun install`, then `bun run dev`.
 extension-src/   the extension (Manifest V3, React, TypeScript)
 src/             the landing page (TanStack Start)
 public/          ready-made zips
+CHANGELOG.md     what changed
 docs/            how to measure speed on huge threads
 ```
 

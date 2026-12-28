@@ -1,7 +1,7 @@
 /*
  * Reddit Power Toolkit — features v2 (36 advanced modules).
  * All modules are local-first, no backend, no AI, no paid APIs.
- * They live under RPT.v2.* and are opened from the "⚡ Power features"
+ * They live under RPT.v2.* and are opened from the "Power features"
  * hub button on the floating quick-bar. Data persists via chrome.storage.local.
  *
  * Modules are intentionally small and use utilities already provided by
@@ -229,11 +229,11 @@
           <td>${s.avgScore}</td>
           <td>${s.avgComments}</td>
           <td>${s.types.image}/${s.types.video}/${s.types.link}/${s.types.text}</td>
-          <td><button data-del="${esc(s.sub)}" class="rpt-mini">🗑</button></td>
+          <td><button data-del="${esc(s.sub)}" class="rpt-mini">${tr("remove")}</button></td>
         </tr>`).join("");
       const body = `
         <div class="rpt-v2-section">
-          ${snapNow ? `<button class="rpt-v2-primary" data-act="save">📸 Snapshot r/${esc(snapNow.sub)} (${snapNow.posts} posts)</button>`
+          ${snapNow ? `<button class="rpt-v2-primary" data-act="save">Snapshot r/${esc(snapNow.sub)} (${snapNow.posts} posts)</button>`
                     : `<p class="rpt-muted">Open a subreddit page (/r/…) to capture a snapshot.</p>`}
         </div>
         <div class="rpt-v2-section">
@@ -405,7 +405,7 @@
               <input data-k="folder" value="${esc(i.folder)}" placeholder="Folder">
               <input data-k="tags" value="${esc(i.tags.join(", "))}" placeholder="tags, comma sep">
               <input data-k="notes" value="${esc(i.notes)}" placeholder="Notes">
-              <button data-act="del">🗑</button>
+              <button data-act="del">${tr("remove")}</button>
             </div>
           </div>`).join("") || `<p class="rpt-muted">No bookmarks match.</p>`;
         m.querySelectorAll(".rpt-bm-item").forEach((row) => {
@@ -930,7 +930,7 @@
       const days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
       const body = `<p class="rpt-muted">${esc(tx("Darker = more posts. Live sample from Reddit's newest 100 posts."))} (${posts.length})</p>
         <table class="rpt-v2-cal"><thead><tr><th></th>${Array.from({length:24}, (_,h)=>`<th>${h}</th>`).join("")}</tr></thead>
-        <tbody>${days.map((d,di)=>`<tr><th>${d}</th>${grid[di].map((v)=>`<td style="background:rgba(255,69,0,${v/max})" title="${v} posts">${v||""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+        <tbody>${days.map((d,di)=>`<tr><th>${d}</th>${grid[di].map((v)=>`<td style="background:color-mix(in srgb, var(--rpt-green) ${Math.round(v/max*80)}%, transparent)" title="${v} posts">${v||""}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       modal("Activity calendar", body, { wide: true });
     },
     run() { this.open(); },
@@ -957,7 +957,7 @@
           <div class="rpt-tt-row" data-t="${esc(t.name)}">
             <strong>${esc(t.name)}</strong>
             <span class="rpt-muted">${t.mentions} mentions · ${t.pages} pages</span>
-            <button class="rpt-mini" data-act="del">🗑</button>
+            <button class="rpt-mini" data-act="del">${tr("remove")}</button>
           </div>`).join("") : `<p class="rpt-muted">No topics tracked.</p>`;
         m.querySelectorAll('[data-act="del"]').forEach((b) => b.onclick = async () => {
           const t = b.closest("[data-t]").dataset.t;
@@ -1136,7 +1136,7 @@
               <strong>${esc(g.name)}</strong>
               <button class="rpt-mini" data-act="add">＋ Add current sub</button>
               <button class="rpt-mini" data-act="rename">Rename</button>
-              <button class="rpt-mini" data-act="del">🗑</button>
+              <button class="rpt-mini" data-act="del">${tr("remove")}</button>
             </div>
             <textarea placeholder="Notes">${esc(g.notes || "")}</textarea>
             <div>${g.subs.map((s) => `<a class="rpt-chip" href="/r/${esc(s)}">r/${esc(s)} ✕</a>`).join("") || `<span class="rpt-muted">No subs yet</span>`}</div>
@@ -1663,7 +1663,7 @@
           <div class="rpt-sg-item">
             <div class="rpt-sg-head"><strong>${esc(name)}</strong> <span class="rpt-muted">${items.length} items</span>
               ${name === c.active ? '<span class="rpt-tag">active</span>' : `<button class="rpt-mini" data-use="${esc(name)}">Use</button>`}
-              <button class="rpt-mini" data-del="${esc(name)}">🗑</button>
+              <button class="rpt-mini" data-del="${esc(name)}">${tr("remove")}</button>
             </div>
             <ul>${items.map((it) => `<li><a href="${esc(it.url)}" target="_blank">${esc(it.title)}</a> — <em>${esc(it.note||"")}</em></li>`).join("")}</ul>
           </div>`).join("") || `<p class="rpt-muted">No bundles yet.</p>`;
@@ -1829,7 +1829,7 @@
     const enabled = await V.getEnabled();
     const body = `
       <p class="rpt-muted">36 advanced features — all run locally. Click to launch, or toggle to disable individually.</p>
-      <input id="rpt-hub-q" placeholder="${tr("search_features")}" style="width:100%;padding:10px;margin-bottom:10px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;color:var(--fg)">
+      <input id="rpt-hub-q" placeholder="${tr("search_features")}" style="width:100%;padding:10px;margin-bottom:10px;background:var(--rpt-bg-1);border:1px solid var(--rpt-border);border-radius:8px;color:var(--rpt-text)">
       ${CATEGORIES.map(([cat, ids]) => `
         <h3 class="rpt-hub-cat">${esc(cat)}</h3>
         <div class="rpt-hub-grid">
@@ -1899,7 +1899,7 @@
         const base = orig.call(this);
         return base.concat(
           { id: "v2-hub", label: `${tr("power_features")} — ${tr("hub")}`, run: () => V.openHub() },
-          ...Object.values(V.modules).map((m) => ({ id: `v2-${m.id}`, label: `⚡ ${tx(m.name)}`, run: () => m.run() }))
+          ...Object.values(V.modules).map((m) => ({ id: `v2-${m.id}`, label: `${tx(m.name)}`, run: () => m.run() }))
         );
       };
     }

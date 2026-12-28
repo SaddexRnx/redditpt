@@ -12,8 +12,7 @@
     features: {},
     state: { tree: null, comments: [], post: null },
     enabled: true,
-    VERSION: "1.9.7",
-    BUILD_DATE: "2026-07-26",
+    VERSION: chrome.runtime.getManifest().version,
   });
   const tr = (key) => window.RPT_I18N?.t(key) || key;
   const tx = (value) => window.RPT_I18N?.text(value) || value;
@@ -79,7 +78,8 @@
     authorColor(name) {
       const s = String(name || "unknown");
       let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-      return `hsl(${h % 360} 70% 60%)`;
+      // Dark enough to read on a white page, light enough on a dark one.
+      return `light-dark(hsl(${h % 360} 65% 34%), hsl(${h % 360} 70% 72%))`;
     },
     /* Normalize a KeyboardEvent to a stable string used by the custom-shortcut
      * config (e.g. "ArrowLeft", "Shift+C", "R", "Ctrl+K"). Kept in one place so
@@ -106,7 +106,7 @@
     summary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 17 9 5 9-5"/><path d="m3 12 9 5 9-5"/></svg>',
     chat:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
     image:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>',
-    fold:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5-5 5 5"/></svg>',
+    fold:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 4 5 5 5-5M7 20l5-5 5 5"/></svg>',
     layers:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/></svg>',
     filter:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
     tag:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>',
@@ -116,6 +116,14 @@
     kbd:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8 14h8"/></svg>',
     settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9 1.65 1.65 0 0 0 4.27 7.18l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h0A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9h0A1.65 1.65 0 0 0 20.91 10H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
     bell:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    check:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
+    link:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>',
+    search:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.5-4.5"/></svg>',
+    power:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>',
+    info:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+    up:      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg>',
+    down:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
     close:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
   };
   RPT.ICON = I;
@@ -225,11 +233,13 @@
    * runtime code can call RPT.customKeys.cfg synchronously.              */
   RPT.customKeys = {
     KEY: "rpt_shortcuts",
-    DEFAULTS: { galleryPrev: "ArrowLeft", galleryNext: "ArrowRight", collapseAll: "Shift+C", refresh: "R" },
-    cfg: { galleryPrev: "ArrowLeft", galleryNext: "ArrowRight", collapseAll: "Shift+C", refresh: "R" },
+    DEFAULTS: { galleryPrev: "ArrowLeft", galleryNext: "ArrowRight", collapseAll: "C", refresh: "r" },
+    cfg: { galleryPrev: "ArrowLeft", galleryNext: "ArrowRight", collapseAll: "C", refresh: "r" },
     async load() {
       const { [this.KEY]: v = {} } = await RPT.storage.get(this.KEY);
       this.cfg = { ...this.DEFAULTS, ...v };
+      // A pressed letter arrives as "C", so "Shift+C" has to be read the same way.
+      for (const k in this.cfg) this.cfg[k] = String(this.cfg[k]).replace(/^Shift\+([a-z])$/i, (_, c) => c.toUpperCase());
       return this.cfg;
     },
   };
@@ -254,6 +264,78 @@
       if (keys.length > 100) delete v[keys[0]];
       this._cache = v;
       await RPT.storage.set({ [this.KEY]: v });
+    },
+  };
+
+  /* ---------------- Thread map ---------------- *
+   * Every comment is one line: indented by depth, longer when it says more,
+   * coloured by depth. The frame shows which comments are on screen.      */
+  RPT.map = {
+    attach(canvas) {
+      this.canvas = canvas;
+      const at = (e) => {
+        const box = canvas.getBoundingClientRect();
+        const list = RPT.state.comments;
+        return list[Math.max(0, Math.min(list.length - 1, Math.floor(((e.clientY - box.top) / box.height) * list.length)))];
+      };
+      let tip = null;
+      const hide = () => { tip?.remove(); tip = null; };
+      canvas.addEventListener("click", (e) => { const c = at(e); if (c) RPT.features.commentTree.focusNode(c); });
+      canvas.addEventListener("pointermove", (e) => {
+        const c = at(e);
+        if (!c) return;
+        if (!tip) { tip = document.createElement("div"); tip.className = "rpt-tree-hoverpv rpt-map-tip"; document.body.appendChild(tip); }
+        const name = document.createElement("b");
+        name.textContent = c.author;
+        tip.replaceChildren(name, (c.body || "").slice(0, 160));
+        const box = canvas.getBoundingClientRect();
+        tip.style.right = `${innerWidth - box.left + 14}px`;
+        tip.style.top = `${Math.max(8, Math.min(innerHeight - tip.offsetHeight - 8, e.clientY - 20))}px`;
+      });
+      canvas.addEventListener("pointerleave", hide);
+      let waiting = false;
+      const later = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; this.draw(); }); } };
+      addEventListener("scroll", later, { passive: true });
+      addEventListener("resize", later, { passive: true });
+      new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ["data-rpt-theme", "data-rpt-palette"] });
+      this.draw();
+    },
+    draw() {
+      const canvas = this.canvas;
+      const list = RPT.state.comments || [];
+      if (!canvas?.isConnected) return;
+      canvas.hidden = list.length < 2 || !RPT.utils.isRedditThread();
+      if (canvas.hidden) return;
+      const w = 36;
+      const h = Math.round(Math.min(innerHeight * 0.44, list.length * 7));
+      const dpr = devicePixelRatio || 1;
+      if (canvas.width !== w * dpr || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = w * dpr; canvas.height = Math.round(h * dpr);
+        canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+      }
+      const g = canvas.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const css = getComputedStyle(document.documentElement);
+      const colours = [0, 1, 2, 3, 4, 5].map((n) => css.getPropertyValue(`--rpt-d${n}`).trim());
+      const step = h / list.length;
+      const thick = Math.max(1, Math.min(3, step - 1));
+      let first = -1, last = -1;
+      list.forEach((c, i) => {
+        const box = c.el.getBoundingClientRect();
+        // A comment contains its replies, so go by where its own text starts.
+        if (box.height && box.top < innerHeight && box.top > -60) { if (first < 0) first = i; last = i; }
+        const x = Math.min(c.depth, 5) * 4;
+        g.globalAlpha = !box.height ? 0.18 : 1;
+        g.fillStyle = colours[c.depth % 6];
+        g.fillRect(x, i * step + (step - thick) / 2, Math.max(5, Math.min(w - x, 5 + Math.log2(1 + (c.body || "").length) * 3)), thick);
+      });
+      g.globalAlpha = 1;
+      if (first >= 0) {
+        g.strokeStyle = getComputedStyle(canvas).color;
+        g.lineWidth = 1.5;
+        g.strokeRect(0.75, Math.max(0.75, first * step), w - 1.5, Math.min(h - 1.5, Math.max(6, (last - first + 1) * step)));
+      }
     },
   };
 
@@ -319,7 +401,7 @@
        the search/author filter) so users can jump match-to-match. */
     cycle(dir, panel) {
       const rows = Array.from(panel.querySelectorAll(".rpt-tree li"))
-        .filter((li) => li.style.display !== "none")
+        .filter((li) => !li.classList.contains("rpt-out"))
         .map((li) => li.querySelector(".rpt-tree-item"))
         .filter(Boolean);
       if (!rows.length) return;
@@ -380,8 +462,8 @@
               <span class="rpt-author-dot" style="background:${color}"></span>
               <span class="rpt-author">${RPT.utils.escapeHtml(n.author)}</span>
               <span class="rpt-score">${n.score}</span>
-              <span class="rpt-preview">${RPT.utils.escapeHtml(n.body.slice(0, 100))}</span>
-              <button class="rpt-tree-share" title="${tr("copy_share_link")}" aria-label="${tr("copy_link")}">🔗</button>
+              <span class="rpt-preview">${RPT.utils.escapeHtml(n.body.slice(0, 200))}</span>
+              <button class="rpt-tree-share" title="${tr("copy_share_link")}" aria-label="${tr("copy_link")}">${I.link}</button>
             </div>`;
           li.querySelector(".rpt-author").style.color = color;
           const row = li.querySelector(".rpt-tree-item");
@@ -394,8 +476,8 @@
             u.hash = `rpt-c=${encodeURIComponent(n.id)}`;
             const link = u.toString();
             try { navigator.clipboard.writeText(link); } catch {}
-            shareBtn.textContent = "✓";
-            setTimeout(() => (shareBtn.textContent = "🔗"), 1200);
+            shareBtn.innerHTML = I.check;
+            setTimeout(() => (shareBtn.innerHTML = I.link), 1200);
           });
           /* Hover: quick preview bubble showing the full first ~400 chars,
              so a user can survey comments without leaving the tree. */
@@ -403,7 +485,7 @@
           row.addEventListener("mouseenter", (ev) => {
             pv = document.createElement("div");
             pv.className = "rpt-tree-hoverpv";
-            pv.innerHTML = `<b>u/${RPT.utils.escapeHtml(n.author)} · ${n.score}</b>${RPT.utils.escapeHtml((n.body || tr("no_text")).slice(0, 400))}`;
+            pv.innerHTML = `<b>u/${RPT.utils.escapeHtml(n.author)}</b>${RPT.utils.escapeHtml((n.body || tr("no_text")).slice(0, 400))}`;
             document.body.appendChild(pv);
             const r = row.getBoundingClientRect();
             const top = Math.max(8, Math.min(window.innerHeight - 180, r.top));
@@ -481,6 +563,8 @@
 
   /* ---------------- Folding ---------------- */
   RPT.features.folding = {
+    _all: false,
+    toggleAll() { this._all = !this._all; return this._all ? this.collapseAll() : this.expandAll(); },
     STORAGE_KEY: "rpt_folded",
     PAGE_KEY: "rpt_folded_all_pages",
     async toggle(id, forceState) {
@@ -748,6 +832,9 @@
         if (!listing) { this._setState("idle"); return; }
         const count = this._countAll(listing);
         this._latest = count;
+        // The page shows only part of a long thread, so compare with Reddit's
+        // own first count and not with what happens to be loaded.
+        if (this._baseline === null) this._baseline = count;
         const delta = Math.max(0, count - this._baseline);
         RPT.ui.updateNewBadge(delta);
         this._setState(delta > 0 ? "new" : "live", delta);
@@ -759,8 +846,7 @@
       if (!auto.liveNew || !RPT.utils.isRedditThread()) { this._setState("paused"); return; }
       this.stop();
       this._bindActivity();
-      this._baseline = RPT.state.comments.length ||
-        document.querySelectorAll("shreddit-comment, .thing.comment").length;
+      this._baseline = null;
       this._interval = this._pickInterval();
       this._poll();
       this._timer = setInterval(() => this._poll(), this._interval);
@@ -778,8 +864,7 @@
     _renderStatus(delta) {
       const el = document.querySelector(".rpt-live-pill"); if (!el) return;
       el.dataset.state = this._state;
-      const secs = Math.round(this._interval / 1000);
-        const label = { live: `${tr("live")} · ${secs}s`, idle: tr("idle"), paused: tr("paused"),
+        const label = { live: tr("live"), idle: tr("idle"), paused: tr("paused"),
         check: tr("checking"), new: `+${delta ?? 0} ${tr("new_comments")}` }[this._state] || "";
       el.querySelector(".rpt-live-txt").textContent = label;
     },
@@ -793,7 +878,7 @@
       }
       return n;
     },
-    reset() { this._baseline = this._latest || this._baseline; RPT.ui.updateNewBadge(0); this._setState("live"); },
+    reset() { this._baseline = this._latest || null; RPT.ui.updateNewBadge(0); this._setState("live"); },
   };
 
   /* ---------------- Filter chips (OP / Mod / Awarded) ---------------- */
@@ -1010,7 +1095,7 @@
         { id: "kbd",      label: tr("keyboard_shortcuts"), kbd: "?", run: () => RPT.features.shortcuts.cheatsheet() },
         { id: "settings", label: tr("open_settings"),       run: () => chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" }) },
         { id: "analytics",label: tr("open_analytics_dashboard"), run: () => chrome.runtime.sendMessage({ type: "OPEN_ANALYTICS" }) },
-        { id: "theme",    label: tr("theme_toggle"), run: () => window.RPT_THEME?.set(window.RPT_THEME.current === "dark" ? "light" : "dark") },
+        { id: "theme",    label: tr("theme_toggle"), run: () => window.RPT_THEME?.set(window.RPT_THEME.shown === "dark" ? "light" : "dark") },
       ];
     },
     open() {
@@ -1146,7 +1231,7 @@
       const esc = RPT.utils.escapeHtml;
       const walk = (nodes) => `<ul>${nodes.map((n) => `<li><strong>${esc(n.author)}</strong> (${n.score})<br>${esc(n.body)}${n.children.length ? walk(n.children) : ""}</li>`).join("")}</ul>`;
       const p = RPT.state.post || {};
-      const out = `<!doctype html><meta charset="utf-8"><title>${esc(p.title)}</title><style>body{font:14px system-ui;max-width:780px;margin:2rem auto;padding:0 1rem;background:#0b0f14;color:#e6edf5}li{margin:.5rem 0}strong{color:#ff4500}</style><h1>${esc(p.title)}</h1><p>${esc(p.body || "")}</p><h2>${tr("comments_header")}</h2>${walk(RPT.state.tree || [])}`;
+      const out = `<!doctype html><meta charset="utf-8"><title>${esc(p.title)}</title><style>body{font:14px system-ui;max-width:780px;margin:2rem auto;padding:0 1rem;background:#0b0f14;color:#e6edf5}li{margin:.5rem 0}strong{color:#d93a00}</style><h1>${esc(p.title)}</h1><p>${esc(p.body || "")}</p><h2>${tr("comments_header")}</h2>${walk(RPT.state.tree || [])}`;
       this._download("reddit-thread.html", "text/html", out);
     },
   };
@@ -1157,7 +1242,7 @@
       const imgs = Array.from(document.querySelectorAll('shreddit-post img, [data-testid="post-container"] img, .expando img, a.title img'))
         .map((i) => i.src).filter((s) => /^https?:/.test(s) && !/emoji|avatar|award/i.test(s));
       const unique = Array.from(new Set(imgs));
-      if (!unique.length) { alert(tr("no_images_detected")); return; }
+      if (!unique.length) { RPT.v2._toast(tr("no_images_detected")); return; }
       let idx = 0;
       const path = location.pathname;
       const savePos = RPT.utils.debounce((i) => RPT.galleryPos.set(path, i), 300);
@@ -1248,14 +1333,14 @@
         <div class="rpt-modal-card" style="max-width:420px">
           <header class="rpt-modal-head">
             <strong>${tr("about_title")}</strong>
-            <button class="rpt-x" data-x aria-label="${tr("close")}">×</button>
+            <button type="button" class="rpt-icon rpt-x" data-x aria-label="${tr("close")}">${I.close}</button>
           </header>
           <div class="rpt-modal-body" style="padding:16px">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-              <div style="width:44px;height:44px;border-radius:10px;background:var(--rpt-green);color:#001912;display:grid;place-items:center;font-weight:800">RPT</div>
+              <div style="width:44px;height:44px;border-radius:10px;background:var(--rpt-green);color:var(--rpt-on);display:grid;place-items:center;font-weight:800">RPT</div>
               <div>
                 <div style="font-weight:700;font-size:14px">Reddit Power Toolkit</div>
-                <div style="color:var(--rpt-muted);font-size:12px">${tr("about_version_built")} <strong>${RPT.VERSION}</strong> · ${tr("built")} ${RPT.BUILD_DATE}</div>
+                <div style="color:var(--rpt-muted);font-size:12px">${tr("about_version_built")} <strong>${RPT.VERSION}</strong></div>
               </div>
             </div>
             <p style="color:var(--rpt-muted);font-size:12px;line-height:1.5;margin:0 0 14px">
@@ -1263,13 +1348,13 @@
             </p>
             <div style="display:grid;gap:8px">
               <a class="rpt-about-link" href="https://github.com/Saddexrnx/redditpt/releases" target="_blank" rel="noopener">
-                <span>${tr("changelog_releases")}</span><span aria-hidden="true">↗</span>
+                <span>${tr("changelog_releases")}</span>
               </a>
               <a class="rpt-about-link" href="https://github.com/Saddexrnx/redditpt" target="_blank" rel="noopener">
-                <span>${tr("github_repository")}</span><span aria-hidden="true">↗</span>
+                <span>${tr("github_repository")}</span>
               </a>
               <a class="rpt-about-link" href="https://t.me/Saddex_x" target="_blank" rel="noopener">
-                <span>${tr("telegram_contact")}</span><span aria-hidden="true">↗</span>
+                <span>${tr("telegram_contact")}</span>
               </a>
             </div>
           </div>
@@ -1322,12 +1407,19 @@
       await RPT.storage.set({ [this.KEY]: filtered });
     },
     async trackAnalytics() {
+      // The page is parsed again whenever comments load: count each thread once,
+      // and only the comments that are new since the last time.
+      const path = location.pathname;
+      const fresh = this._counted?.path !== path;
+      const before = fresh ? 0 : this._counted.comments;
+      const total = Math.max(before, RPT.state.comments.length);
+      this._counted = { path, comments: total };
       const { [this.ANALYTICS_KEY]: a = {} } = await RPT.storage.get(this.ANALYTICS_KEY);
-      a.postsViewed = (a.postsViewed || 0) + (RPT.utils.isRedditThread() ? 1 : 0);
-      a.commentsRead = (a.commentsRead || 0) + RPT.state.comments.length;
+      a.postsViewed = (a.postsViewed || 0) + (fresh && RPT.utils.isRedditThread() ? 1 : 0);
+      a.commentsRead = (a.commentsRead || 0) + total - before;
       a.subreddits = a.subreddits || {};
       const sub = (location.pathname.match(/\/r\/([^/]+)/) || [])[1];
-      if (sub) a.subreddits[sub] = (a.subreddits[sub] || 0) + 1;
+      if (sub && fresh) a.subreddits[sub] = (a.subreddits[sub] || 0) + 1;
       a.readingSeconds = (a.readingSeconds || 0) + Math.round((Date.now() - this._startedAt) / 1000);
       this._startedAt = Date.now();
       await RPT.storage.set({ [this.ANALYTICS_KEY]: a });
@@ -1355,8 +1447,11 @@
     init() {
       document.addEventListener("keydown", (e) => {
         const tag = (e.target?.tagName || "").toLowerCase();
-        if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
-        // Command palette: Ctrl/Cmd+K (works even in inputs)
+        const at = e.composedPath?.()[0];
+        // Reddit's own search and reply boxes live in shadow roots.
+        if (!RPT.enabled || tag === "input" || tag === "textarea" || tag === "select" || at?.isContentEditable ||
+            /^(input|textarea|select)$/i.test(at?.tagName || "")) return;
+        if (e.altKey && e.shiftKey && e.key.toLowerCase() === "p") { e.preventDefault(); RPT.v2?.openHub?.(); return; }
         if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); RPT.features.cmdk.open(); return; }
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         // Configurable shortcuts (collapse-all, refresh) — matched first so
@@ -1413,7 +1508,7 @@
       o.innerHTML = `
         <div class="rpt-overlay-panel">
           <div class="rpt-overlay-head">
-            <h2>${I.kbd} Keyboard shortcuts</h2>
+            <h2>${tr("keyboard_shortcuts")}</h2>
             <button class="rpt-close">${I.close}</button>
           </div>
           <div class="rpt-cheat">
@@ -1432,124 +1527,47 @@
 
   /* ---------------- Floating quick-bar + side panel ---------------- */
   RPT.ui = {
+    /* The dock: a map of the whole thread with five actions under it. */
     async mount() {
       const auto = await RPT.autorun.load();
-      if (!auto.quickBar) return;
-      if (document.querySelector(".rpt-qb")) return;
+      if (!auto.quickBar || document.querySelector(".rpt-qb")) return;
       const bar = document.createElement("div");
       bar.className = "rpt-qb";
-      const btn = (act, icon, label, sc) => `
-        <button class="rpt-qb-btn" data-act="${act}" aria-label="${label}" title="${label}${sc ? ` (${sc})` : ""}">
-          ${icon}
-          <span class="rpt-qb-tip">${label}${sc ? `<kbd>${sc}</kbd>` : ""}</span>
+      bar.setAttribute("role", "toolbar");
+      bar.setAttribute("aria-label", "Reddit Power Toolkit");
+      const btn = (act, icon, label, key, extra = "") => `
+        <button type="button" class="rpt-qb-btn" data-act="${act}" aria-label="${label}">
+          ${icon}${extra}<span class="rpt-qb-tip" aria-hidden="true">${label}${key ? `<kbd>${key}</kbd>` : ""}</span>
         </button>`;
       bar.innerHTML = `
-        <div class="rpt-qb-brand" title="Reddit Power Toolkit">RPT</div>
-        <div class="rpt-qb-group" role="group" aria-label="${tr("panel")}">
-          ${btn("panel", I.panel, tr("panel"), "T")}
-          ${btn("summary", I.summary, tr("smart_summary_title"), "S")}
-          ${btn("conv", I.chat, tr("conversation_mode"), "C")}
-          ${btn("gallery", I.image, tr("image_gallery"), "G")}
-          ${btn("fold", I.fold, tr("collapse_all_short"), "⇧C")}
-        </div>
-        <div class="rpt-qb-group" role="group" aria-label="${tr("live_polling_status")}">
-          <span class="rpt-status-pill" data-state="idle" role="status" aria-live="polite" aria-label="${tr("parsing_status")}" title="${tr("thread_parsing_status")}">
-            <span class="rpt-status-dot"></span><span class="rpt-status-txt">${tr("idle")}</span>
-          </span>
-          <span class="rpt-live-pill" data-state="paused" role="status" aria-live="polite" aria-label="${tr("live_polling_status")}">
-            <span class="rpt-live-dot"></span><span class="rpt-live-txt">${tr("paused")}</span>
-          </span>
-          <button class="rpt-qb-btn" data-act="new" aria-label="${tr("new_comments")}" title="${tr("jump_newest")} (N)">
-            ${I.bell}
-            <span class="rpt-qb-badge" style="display:none">0</span>
-            <span class="rpt-qb-tip">${tr("new_comments")}<kbd>N</kbd></span>
-          </button>
-        </div>
-        <div class="rpt-qb-group" role="group" aria-label="${tr("power_features")}">
-          <button class="rpt-qb-btn rpt-qb-v2" data-act="v2" aria-label="${tr("power_features")}" title="${tr("power_features")}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span class="rpt-qb-tip">${tr("power_features")}</span>
-          </button>
-          <button class="rpt-qb-btn rpt-qb-sub" data-act="subanalyzer" aria-label="${tr("subreddit_analyzer") || "Subreddit analyzer"}" title="${tr("subreddit_analyzer") || "Subreddit analyzer"}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l3-4 4 3 5-7"/></svg>
-            <span class="rpt-qb-tip">${tr("subreddit_analyzer") || "Subreddit analyzer"}</span>
-          </button>
-          <button class="rpt-qb-btn rpt-qb-sub" data-act="subhealth" aria-label="${tr("subreddit_health") || "Subreddit health"}" title="${tr("subreddit_health") || "Subreddit health"}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-            <span class="rpt-qb-tip">${tr("subreddit_health") || "Subreddit health"}</span>
-          </button>
-          <button class="rpt-qb-btn" data-act="cmdk" aria-label="${tr("command_palette")}" title="${tr("command_palette")} (⌘K)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h10M7 17h6"/></svg>
-            <span class="rpt-qb-tip">${tr("command_palette")}<kbd>⌘K</kbd></span>
-          </button>
-          ${btn("kbd", I.kbd, tr("keyboard_shortcuts"), "?")}
-          ${btn("about", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>`, tr("about"))}
-        </div>
-        <div class="rpt-qb-group" role="group" aria-label="${tr("turn_on_off")}">
-          <button class="rpt-qb-btn" data-act="size" aria-label="${tr("toggle_toolbar_size")}" title="${tr("toggle_toolbar_size")}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            <span class="rpt-qb-tip">${tr("compact_comfortable")}</span>
-          </button>
-          <button class="rpt-qb-btn rpt-qb-power" data-act="power" aria-label="${tr("turn_off")}" title="${tr("turn_on_off")}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-            <span class="rpt-qb-tip">${tr("turn_off")}</span>
-          </button>
-          ${btn("close", I.close, tr("hide_toolbar"))}
-        </div>`;
+        <canvas class="rpt-map" role="img" aria-label="${tr("rpt_map")}"></canvas>
+        ${btn("panel", I.panel, tr("open_panel"), "T")}
+        ${btn("new", I.bell, tr("jump_newest"), "N", '<span class="rpt-qb-badge" hidden></span>')}
+        ${btn("fold", I.fold, tr("collapse_all_comments"), "⇧C")}
+        ${btn("cmdk", I.search, tr("command_palette"), "Ctrl K")}
+        ${btn("power", I.power, tr("turn_on"))}`;
       bar.addEventListener("click", (e) => {
-        const b = e.target.closest?.("[data-act]");
-        if (!b) return;
-        const a = b.dataset.act;
-        if (a === "panel")   this.togglePanel();
-        else if (a === "summary") RPT.features.summary.open();
-        else if (a === "conv")    RPT.features.conversation.open();
-        else if (a === "gallery") RPT.features.gallery.open();
-        else if (a === "fold")    RPT.features.folding.collapseAll();
-        else if (a === "new")     RPT.features.shortcuts._jumpToNewest();
-      else if (a === "cmdk")    RPT.features.cmdk.open();
-        else if (a === "kbd")     RPT.features.shortcuts.cheatsheet();
-        else if (a === "about")   RPT.features.about.open();
-        else if (a === "v2")      window.RPT?.v2?.openHub?.();
-        else if (a === "subanalyzer") window.RPT?.v2?.modules?.subAnalyzer?.run?.();
-        else if (a === "subhealth")   window.RPT?.v2?.modules?.subHealth?.run?.();
-        else if (a === "size")    RPT.ui.toggleSize();
-        else if (a === "power")   RPT.ui.togglePower();
-        else if (a === "close")   { bar.remove(); RPT.autorun.load().then((v) => RPT.autorun.save({ ...v, quickBar: false })); }
+        const act = e.target.closest?.("[data-act]")?.dataset.act;
+        if (act === "panel") this.togglePanel();
+        else if (act === "fold") RPT.features.folding.toggleAll();
+        else if (act === "new") RPT.features.shortcuts._jumpToNewest();
+        else if (act === "cmdk") RPT.features.cmdk.open();
+        else if (act === "power") this.togglePower();
       });
       document.body.appendChild(bar);
-      // Restore persisted compact size preference.
-      chrome.storage.local.get("rpt_qb_size", (v) => {
-        if (v?.rpt_qb_size === "compact") bar.classList.add("rpt-qb-min");
-      });
-    // Refresh live-pill label after the DOM node exists
-    RPT.features.liveNew._renderStatus();
-    // Reflect current status on the freshly mounted pill.
-    RPT.status.set(RPT.state.comments.length ? "ready" : "idle",
-      RPT.state.comments.length ? `${tr("ready")} · ${RPT.state.comments.length} ${tr("comments")}` : tr("idle"));
-    },
-    toggleSize() {
-      const bar = document.querySelector(".rpt-qb");
-      if (!bar) return;
-      bar.classList.toggle("rpt-qb-min");
-      const size = bar.classList.contains("rpt-qb-min") ? "compact" : "comfortable";
-      chrome.storage.local.set({ rpt_qb_size: size });
+      RPT.map.attach(bar.querySelector(".rpt-map"));
+      RPT.features.liveNew._renderStatus();
     },
     togglePower() {
       const next = !RPT.enabled;
       chrome.storage.local.set({ rpt_enabled: next });
       RPT.setEnabled?.(next);
-      const btn = document.querySelector('.rpt-qb-btn[data-act="power"]');
-      if (btn) {
-        btn.title = next ? tr("turn_off") : tr("turn_on");
-        btn.setAttribute("aria-label", btn.title);
-        btn.classList.toggle("rpt-qb-power-off", !next);
-      }
     },
     updateNewBadge(n) {
       const badge = document.querySelector(".rpt-qb-badge");
       if (!badge) return;
-      if (n > 0) { badge.textContent = n > 99 ? "99+" : String(n); badge.style.display = "grid"; }
-      else badge.style.display = "none";
+      badge.hidden = !(n > 0);
+      badge.textContent = n > 99 ? "99+" : String(n);
     },
     togglePanel() {
       let p = document.querySelector(".rpt-panel");
@@ -1571,43 +1589,34 @@
     panelHTML() {
       return `
         <header class="rpt-panel-head">
-          <div class="rpt-brand"><span class="rpt-brand-dot"></span>Reddit Power Toolkit</div>
+          <div class="rpt-count"><b>0</b><span>${tr("comments")}</span></div>
           <div class="rpt-panel-head-actions">
-            <span class="rpt-status-pill" data-state="idle" role="status" aria-live="polite" aria-label="${tr("parsing_status")}" title="${tr("thread_parsing_status")}">
-              <span class="rpt-status-dot"></span><span class="rpt-status-txt">${tr("idle")}</span>
-            </span>
-            <button class="rpt-panel-refresh" type="button" aria-label="${tr("reparse_thread")}" title="${tr("refresh_reparse")}">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
-            </button>
-            <button class="rpt-panel-close" aria-label="${tr("close_panel")}">×</button>
+            <span class="rpt-live-pill" data-state="paused"><span class="rpt-live-txt"></span></span>
+            <span class="rpt-status-pill" data-state="idle" role="status"><span class="rpt-status-txt"></span></span>
+            <button type="button" class="rpt-icon rpt-panel-refresh" aria-label="${tr("reparse_thread")}" title="${tr("refresh_reparse")}">${I.refresh}</button>
+            <button type="button" class="rpt-icon rpt-panel-close" aria-label="${tr("close_panel")}" title="${tr("close_panel")}">${I.close}</button>
           </div>
         </header>
-        <div class="rpt-chips">
-          <span class="rpt-chip" data-chip="op">${tr("filter_op_only")}</span>
-          <span class="rpt-chip rpt-chip-blue" data-chip="mod">${tr("filter_mod_only")}</span>
-          <span class="rpt-chip" data-chip="awarded">${tr("filter_awarded")}</span>
-          <span style="flex:1"></span>
-          <span class="rpt-chip" data-chip="__clear">${tr("filter_reset")}</span>
-        </div>
-        <nav class="rpt-tabs">
-          <button data-tab="tree" class="active" role="tab" aria-selected="true">${I.tree} ${tr("tree")}</button>
-          <button data-tab="tools">${I.panel} ${tr("tools")}</button>
-          <button data-tab="collect">${I.star} ${tr("collect")}</button>
-          <button data-tab="filters">${I.filter} ${tr("clean")}</button>
-          <button data-tab="highlight">${I.tag} ${tr("keywords_tab")}</button>
-          <button data-tab="stats">${I.stats} ${tr("stats")}</button>
-          <button data-tab="power">${I.summary} ${tr("power")}</button>
-          <button data-tab="export">${I.export} ${tr("export")}</button>
+        <nav class="rpt-tabs" role="tablist">
+          <button type="button" role="tab" data-tab="tree" class="active" aria-selected="true">${tr("tree")}</button>
+          <button type="button" role="tab" data-tab="filters highlight" aria-selected="false">${tr("clean")}</button>
+          <button type="button" role="tab" data-tab="collect" aria-selected="false">${tr("collect")}</button>
+          <button type="button" role="tab" data-tab="stats" aria-selected="false">${tr("stats")}</button>
+          <button type="button" role="tab" data-tab="tools export power" aria-selected="false">${tr("tools")}</button>
         </nav>
         <section class="rpt-tab-body">
           <div data-panel="tree" class="rpt-tabpane active">
             <div class="rpt-tree-toolbar">
-              <input class="rpt-search-box" placeholder="${tr("search_text_author")}" aria-label="${tr("search_comments")}">
+              <input type="search" class="rpt-search-box" placeholder="${tr("search_text_author")}" aria-label="${tr("search_comments")}">
+              <button type="button" class="rpt-icon rpt-match-prev" title="${tr("previous_match")}" aria-label="${tr("previous_match")}">${I.up}</button>
+              <button type="button" class="rpt-icon rpt-match-next" title="${tr("next_match")}" aria-label="${tr("next_match")}">${I.down}</button>
               <select class="rpt-author-filter" aria-label="${tr("filter_by_author")}"><option value="">${tr("all_authors")}</option></select>
-              <button class="rpt-match-prev" title="${tr("previous_match")}" aria-label="${tr("previous_match")}">◀</button>
-              <button class="rpt-match-next" title="${tr("next_match")}" aria-label="${tr("next_match")}">▶</button>
-              <span class="rpt-match-count" aria-live="polite"></span>
               <span class="rpt-tree-count" aria-live="polite"></span>
+              <div class="rpt-chips" role="group">
+                <button type="button" class="rpt-chip" data-chip="op" aria-pressed="false">${tr("filter_op_only").replace(/^[^:]*:\s*/, "")}</button>
+                <button type="button" class="rpt-chip" data-chip="mod" aria-pressed="false">${tr("filter_mod_only").replace(/^[^:]*:\s*/, "")}</button>
+                <button type="button" class="rpt-chip" data-chip="awarded" aria-pressed="false">${tr("filter_awarded").replace(/^[^:]*:\s*/, "")}</button>
+              </div>
             </div>
             <div class="rpt-tree-container"></div>
           </div>
@@ -1624,13 +1633,13 @@
               <button data-act="collapse">${I.fold}${tr("collapse_all_comments")}</button>
               <button data-act="expand">${I.fold}${tr("expand_all_comments")}</button>
             </div>
-            <div class="rpt-section-title">${tr("automation")}</div>
-            <div id="rpt-autorun-list"></div>
             <div class="rpt-section-title">${tr("help")}</div>
             <div class="rpt-btnrow">
               <button data-act="kbd">${I.kbd}${tr("keyboard_shortcuts")}</button>
               <button data-act="analytics">${I.stats}${tr("open_analytics_dashboard")}</button>
               <button data-act="settings">${I.settings}${tr("open_settings")}</button>
+              <button data-act="about">${I.info}${tr("about")}</button>
+              <button data-act="power">${I.power}${tr("turn_off")}</button>
             </div>
           </div>
           <div data-panel="collect" class="rpt-tabpane">
@@ -1644,8 +1653,11 @@
             <label><input type="checkbox" data-f="hideBots"> ${tr("hide_bots_am")}</label>
             <label><input type="checkbox" data-f="hideShort"> ${tr("hide_very_short_comments")}</label>
             <label><input type="checkbox" data-f="hideLowScore"> ${tr("hide_low_score_comments")}</label>
+            <div class="rpt-section-title">${tr("automation")}</div>
+            <div id="rpt-autorun-list"></div>
           </div>
           <div data-panel="highlight" class="rpt-tabpane">
+            <div class="rpt-section-title">${tr("keywords_tab")}</div>
             <p class="rpt-muted">${tr("kw_panel_desc")}</p>
             <textarea class="rpt-kw" rows="3" placeholder="${tr("kw_placeholder")}"></textarea>
             <button class="rpt-kw-save">${tr("save_keywords")}</button>
@@ -1653,7 +1665,7 @@
           <div data-panel="stats" class="rpt-tabpane rpt-stats"></div>
           <div data-panel="power" class="rpt-tabpane rpt-power"></div>
           <div data-panel="export" class="rpt-tabpane">
-            <p class="rpt-muted">${tr("export_thread_desc")}</p>
+            <div class="rpt-section-title">${tr("export")}</div>
             <div class="rpt-btnrow">
               <button data-act="md">${I.export}${tr("export_markdown")}</button>
               <button data-act="json">${I.export}${tr("export_json")}</button>
@@ -1681,10 +1693,11 @@
           const okText = !q || (li.dataset.text || "").includes(q) || (li.dataset.author || "").includes(q);
           const okAuthor = !a || li.dataset.author === a;
           const visible = okText && okAuthor;
-          li.style.display = visible ? "" : "none";
+          li.classList.toggle("rpt-out", !visible);
           if (visible) shown++;
         });
-        countEl.textContent = q || a ? `${shown}/${total}` : `${total}`;
+        countEl.textContent = q || a ? `${shown} / ${total}` : "";
+        p.querySelector(".rpt-count b").textContent = total;
       };
       search.oninput = applyFilter;
       authorSel.onchange = applyFilter;
@@ -1709,28 +1722,40 @@
           }
         };
       }
-      p.querySelectorAll(".rpt-chip").forEach((ch) => {
-        ch.onclick = () => {
-          const k = ch.dataset.chip;
-          if (k === "__clear") { RPT.features.chips.active.clear(); RPT.features.chips.apply(); }
-          else RPT.features.chips.toggle(k);
-          p.querySelectorAll(".rpt-chip").forEach((c) => {
-            if (c.dataset.chip === "__clear") return;
-            c.classList.toggle("rpt-active", RPT.features.chips.active.has(c.dataset.chip));
-          });
+      p.querySelectorAll(".rpt-chip").forEach((chip) => {
+        const kind = chip.dataset.chip;
+        const show = () => {
+          const on = RPT.features.chips.active.has(kind);
+          chip.classList.toggle("rpt-active", on);
+          chip.setAttribute("aria-pressed", String(on));
         };
+        show();
+        chip.onclick = () => { RPT.features.chips.toggle(kind); show(); RPT.map.draw(); };
       });
-      p.querySelectorAll(".rpt-tabs button").forEach((b) => {
-        b.onclick = () => {
-          p.querySelectorAll(".rpt-tabs button").forEach((x) => x.classList.remove("active"));
-          p.querySelectorAll(".rpt-tabpane").forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch {}
-          p.querySelector(`[data-panel="${b.dataset.tab}"]`).classList.add("active");
-          if (b.dataset.tab === "stats") this.renderStats(p);
-          if (b.dataset.tab === "collect") this.renderCollections(p);
-          if (b.dataset.tab === "tools") this.renderAutorun(p);
-          if (b.dataset.tab === "power") this.renderPower(p);
+      const tabs = [...p.querySelectorAll(".rpt-tabs button")];
+      const showTab = (b) => {
+        const names = b.dataset.tab.split(" ");
+        tabs.forEach((x) => {
+          x.classList.toggle("active", x === b);
+          x.setAttribute("aria-selected", String(x === b));
+          x.tabIndex = x === b ? 0 : -1;
+        });
+        p.querySelectorAll(".rpt-tabpane").forEach((x) => x.classList.toggle("active", names.includes(x.dataset.panel)));
+        p.querySelector(".rpt-tab-body").scrollTop = 0;
+        if (names.includes("stats")) this.renderStats(p);
+        if (names.includes("collect")) this.renderCollections(p);
+        if (names.includes("filters")) this.renderAutorun(p);
+        if (names.includes("power")) this.renderPower(p);
+      };
+      tabs.forEach((b, i) => {
+        b.tabIndex = i ? -1 : 0;
+        b.onclick = () => showTab(b);
+        b.onkeydown = (e) => {
+          const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+          if (!step) return;
+          e.preventDefault();
+          const next = tabs[(i + step + tabs.length) % tabs.length];
+          showTab(next); next.focus();
         };
       });
       p.querySelectorAll("[data-act]").forEach((b) => {
@@ -1752,6 +1777,8 @@
           if (a === "html") RPT.features.exporter.html();
           if (a === "kbd") RPT.features.shortcuts.cheatsheet();
           if (a === "settings") chrome.runtime.sendMessage({ type: "OPEN_OPTIONS" });
+          if (a === "about") RPT.features.about.open();
+          if (a === "power") this.togglePower();
           if (a === "analytics") chrome.runtime.sendMessage({ type: "OPEN_ANALYTICS" });
         };
       });
@@ -1774,6 +1801,7 @@
       };
       this.renderAutorun(p);
       this.updateActiveStates(p);
+      RPT.features.liveNew._renderStatus();
     },
     updateActiveStates(root = document) {
       const layersOn = document.body.classList.contains("rpt-layers-on");
@@ -1881,6 +1909,7 @@
           </div>
         </div>`).join("");
       host.innerHTML = `
+        <div class="rpt-section-title">${tr("power_features")}</div>
         <p class="rpt-muted">${tr("power_hub_desc")}</p>
         ${search}
         ${groups}`;
@@ -2009,6 +2038,7 @@
     RPT.status.set("ready", `${tr("ready")} · ${RPT.state.comments.length} ${tr("comments")}`);
     // Give the DOM a tick to settle so the MutationObserver we set below
     // doesn't fire on our own edits and cause a parsing/ready flicker.
+    RPT.map.draw();
     setTimeout(() => { RPT._parsing = false; }, 300);
   };
   const runAll = RPT.utils.debounce(_runAllImpl, 400);
@@ -2021,6 +2051,7 @@
     if (p) {
       const active = p.querySelector(".rpt-tabs button.active")?.dataset.tab;
       RPT.features.commentTree.renderInto(p.querySelector(".rpt-tree-container"));
+      p.querySelector(".rpt-count b").textContent = RPT.state.comments.length;
       if (active === "stats") RPT.ui.renderStats(p);
       if (active === "collect") RPT.ui.renderCollections(p);
     }
@@ -2040,7 +2071,7 @@
       if (!on) {
         // Unhide every comment RPT had filtered out.
         document.querySelectorAll(".rpt-hidden").forEach((el) => el.classList.remove("rpt-hidden"));
-        document.querySelectorAll(".rpt-panel, .rpt-tour, .rpt-modal").forEach((el) => el.remove());
+        document.querySelectorAll(".rpt-panel, .rpt-overlay, .rpt-modal").forEach((el) => el.remove());
       } else {
         runAll();
       }
@@ -2052,6 +2083,22 @@
       });
     } catch {}
     RPT.ui.mount();
+    chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+      const run = {
+        panel: () => RPT.ui.togglePanel(), summary: () => RPT.features.summary.open(),
+        gallery: () => RPT.features.gallery.open(), conversation: () => RPT.features.conversation.open(),
+        fold: () => RPT.features.folding.toggleAll(), cmdk: () => RPT.features.cmdk.open(),
+      };
+      if (msg?.type === "rpt:run") { run[msg.act]?.(); reply({ ok: true }); }
+      if (msg?.type === "rpt:jump") { const c = RPT.state.comments[msg.index]; if (c) RPT.features.commentTree.focusNode(c); reply({ ok: !!c }); }
+      if (msg?.type === "rpt:info") {
+        reply({
+          thread: RPT.utils.isRedditThread(), title: RPT.state.post?.title || "",
+          // Depth and length of each comment: all the popup needs to draw the map.
+          map: RPT.state.comments.map((c) => [c.depth, (c.body || "").length]),
+        });
+      }
+    });
     RPT.features.linkPreview.attach();
     RPT.features.shortcuts.init();
     RPT.features.liveNew.start();
@@ -2063,12 +2110,14 @@
         last = location.href;
         RPT.state = { tree: null, comments: [], post: null };
         RPT.features.liveNew.stop();
+        RPT.features.chips.active.clear();
+        document.querySelector(".rpt-panel")?.remove();
+        RPT.map.draw();
         setTimeout(() => { runAll(); RPT.features.liveNew.start(); }, 600);
       };
-      window.addEventListener("popstate", onNav);
-      const _ps = history.pushState, _rs = history.replaceState;
-      history.pushState = function () { const r = _ps.apply(this, arguments); onNav(); return r; };
-      history.replaceState = function () { const r = _rs.apply(this, arguments); onNav(); return r; };
+      // Reddit changes the address from its own script, which this one can't
+      // hook into, so look at the address itself.
+      setInterval(onNav, 500);
     })();
     // Re-apply rules whenever they change from Options
     try {
@@ -2151,16 +2200,16 @@
         host.setAttribute("aria-label", "Accessibility focus-order overlay");
         host.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:2147483646";
         const legend = document.createElement("div");
-        legend.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#0d1117;color:#fff;border:1px solid #ff4500;padding:8px 14px;border-radius:10px;font:600 13px system-ui;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)";
-        legend.textContent = "Focus-order overlay — Esc to close";
+        legend.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--rpt-text);color:var(--rpt-bg-0);border:0;padding:8px 14px;border-radius:10px;font:600 13px system-ui;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+        legend.textContent = "Focus-order overlay, Esc to close";
         host.appendChild(legend);
         tabbables().forEach((el, i) => {
           const r = el.getBoundingClientRect();
           const ring = document.createElement("div");
-          ring.style.cssText = `position:fixed;left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;outline:2px solid #ff4500;outline-offset:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)`;
+          ring.style.cssText = `position:fixed;left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;outline:2px solid #d93a00;outline-offset:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)`;
           const badge = document.createElement("div");
           badge.textContent = String(i + 1);
-          badge.style.cssText = `position:fixed;left:${r.left - 10}px;top:${r.top - 10}px;background:#ff4500;color:#fff;font:700 11px system-ui;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)`;
+          badge.style.cssText = `position:fixed;left:${r.left - 10}px;top:${r.top - 10}px;background:#d93a00;color:#fff;font:700 11px system-ui;min-width:18px;height:18px;padding:0 4px;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35)`;
           host.appendChild(ring); host.appendChild(badge);
         });
         document.documentElement.appendChild(host);

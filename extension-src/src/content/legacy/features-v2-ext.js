@@ -117,7 +117,7 @@
         ${api ? `<p class="rpt-muted" style="margin:4px 0 10px">
           Reddit JSON cache: <strong>${api.cached}</strong> entries · <strong>${api.hits}</strong> hits · <strong>${api.misses}</strong> fetches · <strong>${api.errors}</strong> errors${api.inflight ? ` · ${api.inflight} in-flight` : ""}
         </p>` : ""}
-        <div style="max-height:60vh;overflow:auto;border:1px solid var(--border);border-radius:8px">
+        <div style="max-height:60vh;overflow:auto;border:1px solid var(--rpt-border);border-radius:8px">
           <table class="rpt-perf-table" style="width:100%;border-collapse:collapse;font-size:13px">
             <thead><tr>
               <th></th><th style="text-align:left">${tr("module")}</th><th>${tr("status")}</th><th>${tr("last_run")}</th><th>${tr("duration")}</th><th></th>
@@ -169,12 +169,12 @@
         <p class="rpt-muted">${tr("persub_rules_desc")}</p>
         <div style="display:flex;gap:8px;margin-bottom:10px">
           <input id="rpt-persub-name" placeholder="${tr("subreddit_name_placeholder")}" value="${esc(target)}"
-            style="flex:1;padding:8px;background:var(--bg-2);border:1px solid var(--border);border-radius:6px;color:var(--fg)">
+            style="flex:1;padding:8px;background:var(--rpt-bg-1);border:1px solid var(--rpt-border);border-radius:6px;color:var(--rpt-text)">
           <button class="rpt-v2-primary" id="rpt-persub-save">${tr("save_rules")}</button>
           <button class="rpt-v2-secondary" id="rpt-persub-clear">${tr("clear_for_sub")}</button>
         </div>
         ${subs.length ? `<p class="rpt-muted">${tr("existing_overrides")}: ${subs.map((s)=>`<code>r/${esc(s)}</code>`).join(", ")}</p>` : ""}
-        <div style="max-height:50vh;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:10px">${rowsHTML}</div>`;
+        <div style="max-height:50vh;overflow:auto;border:1px solid var(--rpt-border);border-radius:8px;padding:10px">${rowsHTML}</div>`;
       const m = modal(tx("Per-subreddit rules"), body, { wide: true });
       m.querySelector("#rpt-persub-save").onclick = async () => {
         const name = m.querySelector("#rpt-persub-name").value.trim().toLowerCase().replace(/^r\//, "");
@@ -263,7 +263,7 @@
           <h4 class="rpt-section-title">${esc(tx("Per-module summary"))}</h4>
           ${this._renderPerModule(api.perModule())}
           <h4 class="rpt-section-title">${esc(tx("Recent Reddit JSON requests"))}</h4>
-          <div style="max-height:44vh;overflow:auto;border:1px solid var(--border);border-radius:8px">${this._renderLog(api.log())}</div>
+          <div style="max-height:44vh;overflow:auto;border:1px solid var(--rpt-border);border-radius:8px">${this._renderLog(api.log())}</div>
           <p class="rpt-muted" style="margin-top:10px;font-size:11px">
             ${esc(tx("All requests go directly from your browser to reddit.com. Nothing is sent to any third-party server."))}
           </p>`;
@@ -364,7 +364,7 @@
       ];
       const body = `
         <p class="rpt-muted">${tr("local_first_tools_desc")}</p>
-        <input id="rpt-hub-q" placeholder="${tr("search_features")}" style="width:100%;padding:10px;margin-bottom:10px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;color:var(--fg)">
+        <input id="rpt-hub-q" placeholder="${tr("search_features")}" style="width:100%;padding:10px;margin-bottom:10px;background:var(--rpt-bg-1);border:1px solid var(--rpt-border);border-radius:8px;color:var(--rpt-text)">
         ${CATS.map(([cat, ids]) => `
           <h3 class="rpt-hub-cat">${esc(cat)}</h3>
           <div class="rpt-hub-grid">
@@ -412,10 +412,10 @@
       const prev = cmdk.commands;
       cmdk.commands = function () {
         return prev.call(this).concat(
-          { id: "sys-perf", label: `⚡ ${tx("Performance & status")}`, run: () => V.modules.perfStatus.run() },
-          { id: "sys-diag", label: `⚡ ${tx("Data sources & diagnostics")}`, run: () => V.modules.dataDiag.run() },
-          { id: "sys-persub", label: `⚡ ${tx("Per-subreddit rules")}`, run: () => V.modules.perSubreddit.run() },
-          { id: "sys-backup", label: `⚡ ${tx("Backup & restore")}`,  run: () => V.modules.backup.run() },
+          { id: "sys-perf", label: `${tx("Performance & status")}`, run: () => V.modules.perfStatus.run() },
+          { id: "sys-diag", label: `${tx("Data sources & diagnostics")}`, run: () => V.modules.dataDiag.run() },
+          { id: "sys-persub", label: `${tx("Per-subreddit rules")}`, run: () => V.modules.perSubreddit.run() },
+          { id: "sys-backup", label: `${tx("Backup & restore")}`,  run: () => V.modules.backup.run() },
         );
       };
     }

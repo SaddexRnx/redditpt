@@ -6,6 +6,7 @@ import {
   type AnalyticsBlob, type HistoryItem, type CollectionItem,
 } from "@/lib/storage";
 import { t } from "@/lib/i18n";
+import { Section } from "@/components/Section";
 
 function fmtDuration(secs: number) {
   const m = Math.round(secs / 60);
@@ -34,88 +35,61 @@ export function App() {
   const exportJson = () => download("rpt-collections.json", "application/json",
     JSON.stringify({ schema: "rpt-collections/1", exportedAt: new Date().toISOString(), items: c }, null, 2));
 
+  const most = topSubs[0]?.[1] ?? 1;
   return (
-    <main className="max-w-5xl mx-auto p-6 sm:p-8 space-y-4">
-      <header className="rpt-card">
-        <h1 className="text-2xl font-bold tracking-tight">
-          {t("appName")} — {t("analytics")}
-        </h1>
-        <p className="text-[12px] text-muted mt-1">{t("footer_privacy")}</p>
+    <main className="page">
+      <header className="page-head">
+        <div><h1>{t("analytics")}</h1><p>{t("footer_privacy")}</p></div>
       </header>
+      <div className="totals">
+        <Total label={t("posts_viewed")} value={a.postsViewed ?? 0} />
+        <Total label={t("comments_read")} value={a.commentsRead ?? 0} />
+        <Total label={t("subreddits")} value={Object.keys(a.subreddits ?? {}).length} />
+        <Total label={t("reading_time")} value={fmtDuration(a.readingSeconds ?? 0)} />
+      </div>
 
-      <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label={t("posts_viewed")} value={a.postsViewed ?? 0} />
-        <Stat label={t("comments_read")} value={a.commentsRead ?? 0} />
-        <Stat label={t("subreddits")} value={Object.keys(a.subreddits ?? {}).length} />
-        <Stat label={t("reading_time")} value={fmtDuration(a.readingSeconds ?? 0)} />
-      </section>
+      <Section title={t("top_subs")} desc="Threads you opened in each one.">
+        {topSubs.length ? (
+          <div className="subs">
+            {topSubs.map(([sub, n]) => (
+              <a key={sub} href={`https://www.reddit.com/r/${sub}`} target="_blank" rel="noreferrer">
+                <i style={{ width: `${(n / most) * 100}%` }} /><span>r/{sub}</span><span>{n}</span>
+              </a>
+            ))}
+          </div>
+        ) : <p className="text-muted">Read a few threads and they show up here.</p>}
+      </Section>
 
-      <section className="grid md:grid-cols-2 gap-4">
-        <div className="rpt-card">
-          <h2 className="rpt-label mb-2">{t("top_subs")}</h2>
-          {topSubs.length ? (
-            <ul className="space-y-1.5">
-              {topSubs.map(([sub, n]) => (
-                <li key={sub} className="flex items-center justify-between text-sm">
-                  <a className="hover:text-accent" href={`https://reddit.com/r/${sub}`} target="_blank" rel="noreferrer">
-                    r/{sub}
-                  </a>
-                  <span className="text-[11px] text-muted tabular-nums">{n}</span>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-[12px] text-muted">No data yet — browse a few threads first.</p>}
-        </div>
-
-        <div className="rpt-card">
-          <h2 className="rpt-label mb-2 flex items-center justify-between">
-            {t("saved_comments")}
-            {c.length > 0 && <button className="rpt-btn h-7 text-xs" onClick={exportJson}>Export</button>}
-          </h2>
-          {c.length ? (
-            <ul className="space-y-2 max-h-[300px] overflow-auto pr-1">
-              {c.slice(0, 25).map((it) => (
-                <li key={it.id} className="border-b border-border last:border-0 pb-2">
-                  <a href={it.url} target="_blank" rel="noreferrer" className="text-sm font-semibold hover:text-accent">
-                    u/{it.author}
-                  </a>
-                  <span className="text-[11px] text-muted ml-2">{new Date(it.savedAt).toLocaleString()}</span>
-                  <p className="text-[12px] text-muted mt-0.5 line-clamp-2">{it.body.slice(0, 220)}</p>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="text-[12px] text-muted">Save any comment from Reddit to build your collection.</p>}
-        </div>
-      </section>
-
-      <section className="rpt-card">
-        <h2 className="rpt-label mb-2">{t("recent_history")}</h2>
+      <Section title={t("recent_history")}>
         {h.length ? (
-          <ul className="space-y-1.5 max-h-[300px] overflow-auto pr-1">
-            {h.slice(0, 50).map((e, i) => (
-              <li key={i} className="flex items-center justify-between text-sm gap-2">
-                <a href={e.url} target="_blank" rel="noreferrer" className="hover:text-accent truncate">
-                  {e.title || e.url}
-                </a>
-                <span className="text-[11px] text-muted tabular-nums shrink-0">
-                  {new Date(e.date).toLocaleDateString()} · {e.commentCount ?? 0}
-                </span>
+          <ul className="rows">
+            {h.slice(0, 50).map((e) => (
+              <li key={e.url + e.date}>
+                <a href={e.url} target="_blank" rel="noreferrer">{e.title || e.url}</a><br />
+                <small>{new Date(e.date).toLocaleDateString()}, {e.commentCount ?? 0} {t("comments")}</small>
               </li>
             ))}
           </ul>
-        ) : <p className="text-[12px] text-muted">Your reading history will appear here.</p>}
-      </section>
+        ) : <p className="text-muted">Threads you read show up here.</p>}
+      </Section>
+
+      <Section title={t("saved_comments")} right={c.length > 0 && <button className="rpt-btn" onClick={exportJson}>{t("export_json")}</button>}>
+        {c.length ? (
+          <ul className="rows">
+            {c.map((it) => (
+              <li key={it.id}>
+                <a href={it.url} target="_blank" rel="noreferrer">u/{it.author}</a>{" "}
+                <small>{new Date(it.savedAt).toLocaleDateString()}</small>
+                <p>{it.body.slice(0, 220)}</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-muted">Press Save under any comment and it shows up here.</p>}
+      </Section>
     </main>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | string }) {
-  return (
-    <div className="rpt-card">
-      <div className="text-3xl font-bold tabular-nums">
-        {typeof value === "number" ? value.toLocaleString() : value}
-      </div>
-      <div className="rpt-label mt-1">{label}</div>
-    </div>
-  );
+function Total({ label, value }: { label: string; value: number | string }) {
+  return <div><b>{typeof value === "number" ? value.toLocaleString() : value}</b><span>{label}</span></div>;
 }

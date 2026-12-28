@@ -2,7 +2,7 @@
 // extension (rpt_* keys) so the new React UI reads/writes the same data
 // the content script already produces.
 
-export type ThemeMode = "dark" | "light";
+export type ThemeMode = "auto" | "light" | "dark";
 
 /* ---------- Keys (must stay in sync with content script) ---------- */
 export const KEYS = {
@@ -86,7 +86,7 @@ export const DEFAULT_A11Y: A11ySettings = {
 };
 export const DEFAULT_SHORTCUTS: Shortcuts = {
   galleryPrev: "ArrowLeft", galleryNext: "ArrowRight",
-  collapseAll: "Shift+C", refresh: "R",
+  collapseAll: "Shift+C", refresh: "r",
 };
 
 /* ---------- Raw helpers ---------- */
@@ -134,10 +134,12 @@ export async function getEnabled(): Promise<boolean> {
   return v !== false;
 }
 export async function getTheme(): Promise<ThemeMode> {
-  return ((await getRaw<ThemeMode>(KEYS.theme)) ?? "dark");
+  return ((await getRaw<ThemeMode>(KEYS.theme)) ?? "auto");
 }
 export async function getLang(): Promise<string> {
-  return (await getRaw<string>(KEYS.lang)) ?? "en";
+  const saved = (await getRaw<string>(KEYS.lang)) ?? (navigator.language || "en").split("-")[0];
+  const code = saved === "zh" ? "zh_CN" : saved;
+  return ["en", "es", "fr", "de", "pt", "ja", "zh_CN"].includes(code) ? code : "en";
 }
 
 /* ---------- Setters ---------- */
@@ -151,4 +153,20 @@ export function onChange(cb: (changes: Record<string, chrome.storage.StorageChan
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local") cb(changes);
   });
+}
+
+/* ---------- Appearance shared by the three pages ---------- */
+export async function applyTheme(mode?: ThemeMode) {
+  const m = mode ?? (await getTheme());
+  const dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-rpt-theme", dark ? "dark" : "light");
+}
+export async function startTheme() {
+  await applyTheme();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => applyTheme());
+  onChange((c) => { if (c.rpt_theme) applyTheme(); });
+  const a11y = (v: Partial<A11ySettings> = {}) =>
+    Object.entries({ ...DEFAULT_A11Y, ...v }).forEach(([k, x]) => document.documentElement.setAttribute(`data-rpt-${k}`, String(x)));
+  a11y(await getA11y());
+  onChange((c) => { if (c.rpt_a11y) a11y(c.rpt_a11y.newValue as Partial<A11ySettings>); });
 }

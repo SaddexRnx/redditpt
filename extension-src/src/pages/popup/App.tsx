@@ -1,187 +1,113 @@
-// Popup — React/Tailwind port. Shows activation status for the current
-// Reddit tab, master enable toggle, quick actions and language/theme.
-import { useCallback, useEffect, useState } from "react";
-import {
-  Settings2, BarChart3, Power, ExternalLink, RefreshCcw, ImageIcon,
-  Rows, ListTree, Sparkles, Command,
-} from "lucide-react";
-import {
-  getEnabled, setEnabled, getTheme, setTheme, type ThemeMode,
-} from "@/lib/storage";
-import { t, AVAILABLE_LANGS, switchLang } from "@/lib/i18n";
+// Popup: a map of the thread in the current tab, and the actions for it.
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { FoldVertical, ImageIcon, MessagesSquare, Search, TextQuote } from "lucide-react";
+import { getEnabled, setEnabled } from "@/lib/storage";
+import { t } from "@/lib/i18n";
+import { Toggle } from "@/components/Toggle";
+import { Look } from "@/components/Look";
 
-type ActivationState = "active" | "notReddit" | "notInjected" | "injectFail";
+type Info = { thread: boolean; title: string; map: [depth: number, length: number][] };
+type State = { kind: "loading" | "elsewhere" | "reload" | "feed" } | { kind: "thread"; info: Info };
 
-async function activeTab() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab;
-}
 const isReddit = (url = "") => /^https?:\/\/([a-z]+\.)?reddit\.com\//.test(url);
-
-async function pingContent(tabId: number) {
-  try {
-    const [res] = await chrome.scripting.executeScript({
-      target: { tabId },
-      func: () => ({ loaded: !!(window as unknown as { __RPT_LOADED__?: boolean }).__RPT_LOADED__ }),
-    });
-    return { ok: true, loaded: (res.result as { loaded: boolean }).loaded };
-  } catch (e) {
-    return { ok: false, error: String((e as Error)?.message || e) };
-  }
-}
-function runInPage(func: () => void) {
-  return activeTab().then((tab) => {
-    if (!tab?.id) return;
-    return chrome.scripting.executeScript({ target: { tabId: tab.id }, func }).catch(() => {});
-  });
-}
+const activeTab = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+const ask = async (msg: object) => {
+  const tab = await activeTab();
+  return chrome.tabs.sendMessage(tab.id!, msg);
+};
 
 export function App() {
-  const [enabled, setEn] = useState(true);
-  const [theme, setTh] = useState<ThemeMode>("dark");
-  const [lang, setLg] = useState("en");
-  const [state, setState] = useState<ActivationState>("notReddit");
+  const [on, setOn] = useState(true);
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [, redraw] = useState(0);
 
-  const refresh = useCallback(async () => {
+  const load = useCallback(async () => {
+    setOn(await getEnabled());
     const tab = await activeTab();
-    if (!isReddit(tab?.url)) return setState("notReddit");
-    if (!tab?.id) return setState("injectFail");
-    const r = await pingContent(tab.id);
-    if (!r.ok) return setState("injectFail");
-    setState(r.loaded ? "active" : "notInjected");
+    if (!isReddit(tab?.url)) return setState({ kind: "elsewhere" });
+    try {
+      const info: Info = await ask({ type: "rpt:info" });
+      setState(info.thread && info.map.length ? { kind: "thread", info } : { kind: "feed" });
+    } catch {
+      setState({ kind: "reload" }); // the tab was open before the extension was installed
+    }
   }, []);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    (async () => {
-      setEn(await getEnabled()); setTh(await getTheme());
-      chrome.storage.local.get("rpt_lang", (v) => setLg((v.rpt_lang as string) || "en"));
-      refresh();
-    })();
-  }, [refresh]);
-
-  const applyTheme = (m: ThemeMode) => {
-    setTh(m); setTheme(m);
-    document.documentElement.setAttribute("data-rpt-theme", m);
-  };
-  const reloadTab = async () => {
-    const tab = await activeTab();
-    if (tab?.id) { chrome.tabs.reload(tab.id); setTimeout(() => window.close(), 200); }
-  };
+  const run = async (act: string) => { await ask({ type: "rpt:run", act }).catch(() => {}); window.close(); };
+  const jump = async (index: number) => { await ask({ type: "rpt:jump", index }).catch(() => {}); window.close(); };
+  const reload = async () => { const tab = await activeTab(); await chrome.tabs.reload(tab.id!); window.close(); };
+  const here = on && (state.kind === "thread" || state.kind === "feed");
 
   return (
-    <div className="p-4 space-y-3">
-      <header className="flex items-center justify-between">
-        <div>
-          <div className="text-base font-bold tracking-tight">{t("appName")}</div>
-          <div className="text-[11px] text-muted">{t("tagline")}</div>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <select value={lang} onChange={(e) => { setLg(e.target.value); switchLang(e.target.value); }}
-            className="rpt-input h-7 w-auto text-xs px-2" aria-label={t("language")}>
-            {AVAILABLE_LANGS.map(([code, l]) => (
-              <option key={code} value={code}>{code.toUpperCase()}</option>
-            ))}
-          </select>
-          <button className="rpt-btn h-7 w-7 p-0" aria-label={t("theme")}
-            onClick={() => applyTheme(theme === "dark" ? "light" : "dark")}>
-            {theme === "dark" ? "☾" : "☀"}
-          </button>
-        </div>
+    <>
+      <header className="pop-head">
+        <h1>Reddit Power Toolkit</h1>
+        <Toggle checked={on} name={t("enable_toolkit")} onChange={(v) => { setOn(v); setEnabled(v); }} />
       </header>
 
-      <ActivationBanner state={state} onReload={reloadTab} onRefresh={refresh} />
+      <main className="pop-map">
+        {!on ? <Note title={t("toolkit_paused")} text={t("enable_toolkit_sub")} />
+          : state.kind === "thread" ? <ThreadMap info={state.info} onJump={jump} />
+          : state.kind === "feed" ? <Note title="No comments on this page" text="Open a thread to see its map here." />
+          : state.kind === "reload" ? (
+            <Note title={t("status_notInjected")} text={t("reload_prompt")}>
+              <button className="rpt-btn-primary" onClick={reload}>{t("reload_tab")}</button>
+            </Note>
+          ) : state.kind === "elsewhere" ? (
+            <Note title={t("status_notReddit")} text="Then this shows a map of the thread you are reading.">
+              <button className="rpt-btn-primary" onClick={() => { chrome.tabs.create({ url: "https://www.reddit.com/" }); window.close(); }}>Open Reddit</button>
+            </Note>
+          ) : <div style={{ height: 230 }} />}
+      </main>
 
-      <section className="rpt-card flex items-center justify-between">
-        <div>
-          <div className="text-sm font-semibold">{t("enable_toolkit")}</div>
-          <div className="text-[11px] text-muted mt-0.5">
-            {enabled ? t("status_active") : t("toolkit_paused")}
-          </div>
-        </div>
-        <button
-          onClick={() => { const v = !enabled; setEn(v); setEnabled(v); }}
-          role="switch" aria-checked={enabled}
-          className={`w-11 h-6 rounded-full relative transition-colors ${enabled ? "bg-accent" : "bg-panel-3"}`}
-        >
-          <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${
-            enabled ? "translate-x-[22px]" : "translate-x-0.5"}`} />
-        </button>
-      </section>
-
-      <section className="grid grid-cols-2 gap-2">
-        <QuickAct icon={<Sparkles className="w-4 h-4" />} label="Summary"
-          onClick={() => runInPage(() => (window as any).RPT?.features?.summary?.open?.())} />
-        <QuickAct icon={<ImageIcon className="w-4 h-4" />} label="Gallery"
-          onClick={() => runInPage(() => (window as any).RPT?.features?.gallery?.open?.())} />
-        <QuickAct icon={<Rows className="w-4 h-4" />} label="Collapse"
-          onClick={() => runInPage(() => (window as any).RPT?.features?.folding?.collapseAll?.())} />
-        <QuickAct icon={<ListTree className="w-4 h-4" />} label="Conversation"
-          onClick={() => runInPage(() => (window as any).RPT?.features?.conversation?.open?.())} />
-        <QuickAct icon={<Command className="w-4 h-4" />} label="Command"
-          onClick={() => runInPage(() => (window as any).RPT?.features?.cmdk?.open?.())} />
-        <QuickAct icon={<RefreshCcw className="w-4 h-4" />} label="Resync"
-          onClick={() => runInPage(() => (window as any).RPT?.ui?.resync?.())} />
-      </section>
-
-      <section className="grid grid-cols-2 gap-2">
-        <button className="rpt-btn" onClick={() => chrome.runtime.openOptionsPage()}>
-          <Settings2 className="w-4 h-4" /> {t("settings")}
-        </button>
-        <button className="rpt-btn" onClick={() =>
-          chrome.tabs.create({ url: chrome.runtime.getURL("src/pages/analytics/index.html") })}>
-          <BarChart3 className="w-4 h-4" /> {t("analytics")}
-        </button>
-      </section>
-
-      <button className="rpt-btn-primary w-full"
-        onClick={async () => {
-          const tab = await activeTab();
-          if (tab?.id) chrome.tabs.sendMessage(tab.id, { type: "rpt:togglePanel" }).catch(() => {});
-        }}>
-        <Power className="w-4 h-4" /> {t("open_panel")}
-      </button>
-
-      <footer className="flex items-center justify-between text-[11px] text-muted pt-1">
-        <span>{t("footer_privacy")}</span>
-        <a className="inline-flex items-center gap-1 hover:text-accent"
-          href="https://github.com/Saddexrnx/redditpt" target="_blank" rel="noreferrer">
-          GitHub <ExternalLink className="w-3 h-3" />
-        </a>
-      </footer>
-    </div>
-  );
-}
-
-function ActivationBanner({ state, onReload, onRefresh }: {
-  state: ActivationState; onReload: () => void; onRefresh: () => void;
-}) {
-  const color: Record<ActivationState, string> = {
-    active: "bg-success", notReddit: "bg-warn",
-    notInjected: "bg-warn", injectFail: "bg-danger",
-  };
-  const msg: Record<ActivationState, string> = {
-    active: t("status_active"), notReddit: t("status_notReddit"),
-    notInjected: t("status_notInjected"), injectFail: t("status_injectFail"),
-  };
-  return (
-    <div className="rpt-card flex items-center gap-2 py-2.5">
-      <span className={`w-2 h-2 rounded-full ${color[state]}`} aria-hidden />
-      <span className="text-xs flex-1">{msg[state]}</span>
-      {state === "notInjected" && (
-        <button className="rpt-btn h-7 text-xs" onClick={onReload}>{t("reload_tab")}</button>
+      {here && (
+        <>
+          <div className="pop-open"><button className="rpt-btn-primary flex-1" onClick={() => run("panel")}>{t("open_panel")}</button></div>
+          <nav className="pop-list">
+            {state.kind === "thread" && (
+              <>
+                <button onClick={() => run("summary")}><TextQuote />{t("smart_summary")}<kbd>S</kbd></button>
+                <button onClick={() => run("conversation")}><MessagesSquare />{t("conversation")}<kbd>C</kbd></button>
+                <button onClick={() => run("gallery")}><ImageIcon />{t("gallery")}<kbd>G</kbd></button>
+                <button onClick={() => run("fold")}><FoldVertical />{t("collapse_all")}<kbd>⇧C</kbd></button>
+              </>
+            )}
+            <button onClick={() => run("cmdk")}><Search />{t("command_palette")}<kbd>Ctrl K</kbd></button>
+          </nav>
+        </>
       )}
-      <button className="rpt-btn h-7 w-7 p-0" aria-label="Refresh" onClick={onRefresh}>
-        <RefreshCcw className="w-3.5 h-3.5" />
-      </button>
-    </div>
+
+      <footer className="pop-foot">
+        <button onClick={() => chrome.runtime.openOptionsPage()}>{t("settings")}</button>
+        <button onClick={() => chrome.tabs.create({ url: chrome.runtime.getURL("src/pages/analytics/index.html") })}>{t("analytics")}</button>
+        <Look onLang={() => redraw((n) => n + 1)} />
+      </footer>
+    </>
   );
 }
 
-function QuickAct({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+function Note({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  return <div className="pop-note"><strong>{title}</strong><p>{text}</p>{children}</div>;
+}
+
+/** One line per comment: indented and coloured by depth, longer when it says more. */
+function ThreadMap({ info, onJump }: { info: Info; onJump: (i: number) => void }) {
+  const all = info.map;
+  const step = Math.max(1, Math.ceil(all.length / 84));
+  const shown = all.map((c, i) => [...c, i] as const).filter((_, i) => i % step === 0);
   return (
-    <button className="rpt-btn flex-col h-auto py-2.5" onClick={() => { onClick(); window.close(); }}>
-      {icon}
-      <span className="text-[11px]">{label}</span>
-    </button>
+    <>
+      <p className="pop-title">{info.title}</p>
+      <p className="pop-count">{all.length} {t("comments")}</p>
+      <div className="pop-lines">
+        {shown.map(([depth, length, i], n) => (
+          <button key={i} className="pop-line" tabIndex={-1} aria-label={`Comment ${i + 1}`} onClick={() => onJump(i)}
+            style={{ paddingInlineStart: Math.min(depth, 6) * 20, "--c": `var(--rpt-d${depth % 6})`, "--n": n / shown.length } as CSSProperties}>
+            <i style={{ width: `${Math.min(100, 8 + Math.log2(1 + length) * 9)}%` }} />
+          </button>
+        ))}
+      </div>
+    </>
   );
 }

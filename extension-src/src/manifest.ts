@@ -8,24 +8,16 @@ const base = {
   name: "Reddit Power Toolkit",
   version: pkg.version,
   description:
-    "A local-first toolkit that supercharges the Reddit reading & writing experience.",
+    "Makes long Reddit threads easier to read: a map of the thread, folding, filters, saved comments. Everything stays in your browser.",
   default_locale: "en",
-  icons: {
-    "16": "icons/icon.png",
-    "48": "icons/icon.png",
-    "128": "icons/icon.png",
-  },
+  icons: { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   action: {
     default_popup: "src/pages/popup/index.html",
     default_title: "Reddit Power Toolkit",
-    default_icon: {
-      "16": "icons/icon.png",
-      "48": "icons/icon.png",
-      "128": "icons/icon.png",
-    },
+    default_icon: { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   },
   options_page: "src/pages/options/index.html",
-  permissions: ["storage", "activeTab", "tabs", "scripting"],
+  permissions: ["storage", "activeTab", "scripting"],
   host_permissions: [
     "https://www.reddit.com/*",
     "https://old.reddit.com/*",
@@ -40,25 +32,11 @@ const base = {
         "https://new.reddit.com/*",
         "https://sh.reddit.com/*",
       ],
-      js: [
-        "src/content/legacy/shared.js",
-        "src/content/legacy/reddit-api.js",
-        "src/content/legacy/content.js",
-        "src/content/legacy/features-v2.js",
-        "src/content/legacy/features-v2-ext.js",
-        "src/content/main.tsx",
-      ],
+      js: ["src/content/index.js"],
       css: [
-        "src/content/legacy/design-tokens.css",
-        "src/content/legacy/content.css",
+        "content.css",
       ],
       run_at: "document_idle" as const,
-    },
-  ],
-  web_accessible_resources: [
-    {
-      resources: ["src/pages/analytics/index.html", "icons/*"],
-      matches: ["https://*.reddit.com/*"],
     },
   ],
 };

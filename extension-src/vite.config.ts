@@ -20,6 +20,8 @@ export default defineConfig({
     cssMinify: true,
     target: "es2022",
     rollupOptions: {
+      // Opened by link only, so the manifest does not name it and it must be listed here.
+      input: { analytics: fileURLToPath(new URL("./src/pages/analytics/index.html", import.meta.url)) },
       output: {
         assetFileNames: "assets/[name].[hash][extname]",
         chunkFileNames: "assets/[name].[hash].js",
